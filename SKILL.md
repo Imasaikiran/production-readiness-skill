@@ -17,9 +17,14 @@ license: MIT
 # Production Readiness — v2
 
 A reusable production governance layer for AI-native systems. This is a
-**rigid gate skill**: every category below resolves to **PASS**, **BLOCK**,
-or **N/A**. A single unresolved **BLOCK** in a launch-gate category means
-the system is **not** production ready. Do not soften this.
+**rigid gate skill**: each of the **16 audit categories** below resolves to
+**PASS**, **BLOCK**, or **N/A**. §17 is not a category — it is the final
+decision.
+
+**Any** unresolved **BLOCK** means the system is **not** production ready.
+Not "a BLOCK in an important category" — any of them. Every category that
+can raise a BLOCK appears in the §17 gate, so there is no such thing here as
+a defect that is real but does not stop the ship. Do not soften this.
 
 ## Activation rules (Claude / Codex / Cursor)
 
@@ -31,9 +36,10 @@ Invoke this skill — do not freelance — when ANY of these are true:
 - An incident postmortem asks "why did this reach production".
 - A new external surface is exposed (public endpoint, webhook, upload, share link).
 
-When invoked: build a TodoWrite item per category, walk them in order,
-record evidence (file:line, config key, test name) for each verdict. A
-verdict without evidence is **BLOCK** by default — "looks fine" is not a pass.
+When invoked: walk the 16 categories in order, one at a time, tracking
+progress with whatever task list the host agent provides. Record evidence
+(file:line, config key, test name) for each verdict. A verdict without
+evidence is **BLOCK** by default — "looks fine" is not a pass.
 
 ---
 
@@ -79,7 +85,7 @@ read from client-controlled input.
 - Quality gate in CI: eval score must clear a threshold to merge.
 - Hallucination / refusal / jailbreak cases are in the suite, not aspirational.
 - Prompt and model version are pinned and logged per request.
-- Eval results are diffed across model upgrades (4.6 → 4.7 etc.).
+- Eval results are diffed across every model upgrade before it ships.
 
 **BLOCK if:** model behavior can change in prod with no eval gate in CI.
 
@@ -205,19 +211,26 @@ human gate.
 
 ## 17. Launch gates (final decision)
 
-Ship only if **all** of these are PASS (no exceptions, no "fix later"):
+Ship only if **every** category is PASS or a defensible N/A. No exceptions,
+no "fix later". All sixteen are here on purpose: if a category is worth a
+BLOCK rule, it is worth stopping a launch.
 
 - [ ] §1 API security — no missing server-side authz
 - [ ] §2 Multi-tenant — cross-tenant isolation test passes
+- [ ] §3 Frontend — no privileged key shipped to the browser
+- [ ] §4 AI evaluation — model behavior cannot change in prod without an eval gate
 - [ ] §5 Deployment — rehearsed rollback exists
+- [ ] §6 Abuse — no unauthenticated path to unbounded model cost
 - [ ] §7 Webhooks — verify-before-process (if webhooks exist)
 - [ ] §8 Infra — restore actually tested
 - [ ] §9 Compliance — deletion path works (if storing user data)
 - [ ] §10 Upload — no executable upload path (if uploads exist)
 - [ ] §11 Reliability — provider outage is survivable
 - [ ] §12 Cost — global model-spend kill switch exists
+- [ ] §13 Observability — a prod model failure is diagnosable from telemetry
 - [ ] §14 AI governance — no unguarded privileged AI action
 - [ ] §15 Testing — critical paths covered + branch protection on
+- [ ] §16 Analytics — no PII reaching a third-party processor (if analytics exist)
 
 Output format the skill must produce:
 
@@ -235,5 +248,7 @@ Next: smallest set of changes to flip each BLOCK to PASS.
 
 - Evidence or it's a BLOCK. No vibe-based passes.
 - Don't fix while auditing — audit fully, report, then fix the smallest set.
-- Scope honestly: mark N/A loudly rather than fake a pass.
-- One BLOCK in a launch-gate category = not production ready. Say so plainly.
+- Scope honestly: mark N/A loudly rather than fake a pass. N/A needs a reason
+  ("no uploads in this system"), not a shrug.
+- One BLOCK anywhere = not production ready. Say so plainly. There is no
+  tier of BLOCK that you are allowed to ship past.

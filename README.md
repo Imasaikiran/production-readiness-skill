@@ -2,7 +2,7 @@
 
 A reusable **production governance layer for AI-native systems**, packaged as
 a Claude Code skill. It turns "is this ready to ship?" into a hard
-**PASS / BLOCK** gate across 17 categories instead of a vibe check.
+**PASS / BLOCK** gate across 16 audit categories instead of a vibe check.
 
 Designed to be the kind of internal pre-launch gate a Staff+ engineer or AI
 platform architect would actually enforce.
@@ -18,12 +18,15 @@ platform architect would actually enforce.
 | 5 | Deployment governance | 14 | AI governance |
 | 6 | Abuse prevention | 15 | Testing strategy |
 | 7 | Webhook validation | 16 | Analytics hygiene |
-| 8 | Infra readiness | 17 | Launch gates (final decision) |
+| 8 | Infra readiness | | |
 | 9 | Compliance & privacy | | |
 
+§17 is not a category — it is the final decision, and it gates on all sixteen.
+
 Each category resolves to **PASS**, **BLOCK**, or **N/A** — with required
-evidence (`file:line`, config key, or test name). A single unresolved
-**BLOCK** in a launch-gate category means **not production ready**.
+evidence (`file:line`, config key, or test name). **Any** unresolved
+**BLOCK** means **not production ready**. Every category that can raise a
+BLOCK gates the launch, so there is no defect here that is real but shippable.
 
 ## Why v2
 
